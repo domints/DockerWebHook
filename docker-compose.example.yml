@@ -1,0 +1,22 @@
+# Example docker-compose.yml for running docker-webhook from the pre-built GHCR image.
+#
+# Usage:
+#   cp .env.example .env   # fill in your values
+#   docker compose -f docker-compose.example.yml up -d
+
+services:
+  webhook:
+    image: ghcr.io/domints/DockerWebHook:latest
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:${PORT:-8080}"
+    environment:
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET}
+      DOCKER_IMAGE: ${DOCKER_IMAGE}
+      DOCKER_CONTAINER: ${DOCKER_CONTAINER}
+      PORT: ${PORT:-8080}
+    volumes:
+      # Mount the Docker socket so the webhook can manage containers on this host.
+      - /var/run/docker.sock:/var/run/docker.sock
+    env_file:
+      - .env
